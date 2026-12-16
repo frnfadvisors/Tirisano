@@ -1,0 +1,777 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tirisano</title>
+<meta name="claude:search" content="Tirisano is a phone-first data room app from BK Strategic Advisory for merger and acquisition negotiations. Investment managers, regulators, union representatives and other parties choose a group, accept a confidentiality undertaking and enter a role-aware room with documents, questions, shared commitments and private rooms. Deep navy with verdigris accents, serif headings, slow fade hovers. Sample deal data only. Also called a virtual data room or deal portal.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#10283E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tirisano"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>html{background:#0b1c2c}:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap">
+<style>
+/* Layout concept: one phone-width column (centred on wide screens) with a sticky header, a bottom tab bar and bottom sheets.
+   Mark: five birds in V-formation, one per stakeholder group led by BK. Dark-first, brand navy ground, verdigris accent. */
+:root{
+  --bg:#0b1c2c; --surface:#10283e; --surface-2:#163450; --line:rgba(176,203,224,.15); --line-2:rgba(176,203,224,.28);
+  --fg:#e9f0f6; --fg-2:#a2b6c7; --fg-3:#7189a0;
+  --accent:#5cc2ac; --accent-ink:#06261f; --accent-soft:rgba(92,194,172,.13);
+  --inv:#82b4ea; --reg:#b9a1f2; --uni:#f2a76e; --oth:#6fd3c2; --adm:#e3bd78;
+  --good:#8fd18a; --warn:#e6b86a; --crit:#f08e80;
+  --shadow:0 18px 50px rgba(2,10,20,.45);
+  --fade:850ms cubic-bezier(.22,.61,.36,1);
+  --f-display:'Newsreader',Georgia,'Times New Roman',serif;
+  --f-body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#eef2f5; --surface:#ffffff; --surface-2:#e6edf2; --line:rgba(16,40,62,.12); --line-2:rgba(16,40,62,.26);
+  --fg:#0e2133; --fg-2:#455d72; --fg-3:#6b8296; --accent:#0d7a67; --accent-ink:#ffffff; --accent-soft:rgba(13,122,103,.09);
+  --inv:#2f6db5; --reg:#6a4fc4; --uni:#c2652a; --oth:#0f8f7e; --adm:#9a6a14; --good:#3c8f45; --warn:#a9741a; --crit:#b84636;
+  --shadow:0 18px 50px rgba(16,40,62,.14); color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#eef2f5; --surface:#ffffff; --surface-2:#e6edf2; --line:rgba(16,40,62,.12); --line-2:rgba(16,40,62,.26);
+  --fg:#0e2133; --fg-2:#455d72; --fg-3:#6b8296; --accent:#0d7a67; --accent-ink:#ffffff; --accent-soft:rgba(13,122,103,.09);
+  --inv:#2f6db5; --reg:#6a4fc4; --uni:#c2652a; --oth:#0f8f7e; --adm:#9a6a14; --good:#3c8f45; --warn:#a9741a; --crit:#b84636;
+  --shadow:0 18px 50px rgba(16,40,62,.14); color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px));min-height:100dvh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--f-mono);letter-spacing:.02em}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);font-weight:500}
+.serif{font-family:var(--f-display)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* slow fade: every interactive surface eases over ~0.85s */
+.fx{transition:background-color var(--fade),border-color var(--fade),color var(--fade),opacity var(--fade),box-shadow var(--fade),transform var(--fade)}
+.card,.row,.btn,.chip,.tab,.seg button,.role,.iconbtn,.tog{transition:background-color var(--fade),border-color var(--fade),color var(--fade),opacity var(--fade),box-shadow var(--fade),transform var(--fade)}
+.glow{position:relative;overflow:hidden}
+.glow::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1100ms ease;
+  background:radial-gradient(120% 90% at 85% 0%,var(--accent-soft),transparent 60%)}
+@media (hover:hover){
+  .glow:hover::after{opacity:1}
+  .card.tap:hover,.row:hover{background:var(--surface-2);border-color:var(--line-2)}
+  .btn:hover{opacity:.82}
+  .btn.ghost:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .chip:hover{border-color:var(--line-2);color:var(--fg)}
+  .tab:hover{color:var(--fg)}
+  .role:hover{border-color:var(--line-2);background:var(--surface-2)}
+  .iconbtn:hover{background:var(--surface-2);color:var(--fg)}
+  .seg button:hover{color:var(--fg)}
+}
+.card.tap:active,.row:active,.role:active{background:var(--surface-2)}
+
+/* shell */
+.app{max-width:460px;margin:0 auto;min-height:100dvh;position:relative;background:var(--bg)}
+@media (min-width:520px){
+  body{background:radial-gradient(900px 500px at 50% -10%,rgba(92,194,172,.07),transparent 70%),var(--bg)}
+  .app{border-left:1px solid var(--line);border-right:1px solid var(--line)}
+}
+.view{animation:fadein 700ms ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:12px;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brandbtn{display:flex;align-items:center;gap:10px;min-width:0}
+.brandbtn .mark{width:30px;height:30px}
+.brandbtn b{font-family:var(--f-display);font-weight:400;font-size:21px;letter-spacing:.01em}
+.grow{flex:1;min-width:0}
+.rolepill{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent));flex:none}
+.iconbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--fg-2);border:1px solid var(--line)}
+main{padding:20px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,460px);z-index:45;display:grid;grid-template-columns:repeat(var(--n,4),1fr);
+  padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;font-size:11px;letter-spacing:.04em;color:var(--fg-3);border-radius:12px}
+.tab[aria-current="page"]{color:var(--accent)}
+
+/* components */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card.flat{background:transparent}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h2{font-family:var(--f-display);font-weight:400;font-size:22px;letter-spacing:.005em}
+.sec-h span{font-size:12px;color:var(--fg-3)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);width:100%}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:500;font-size:15px;line-height:1.3}
+.row .t small{display:block;color:var(--fg-3);font-size:12.5px;margin-top:2px}
+.row.locked{opacity:.62}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg-2);white-space:nowrap;background:transparent}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.chip.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.chip.crit{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,transparent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;letter-spacing:.01em;border:1px solid var(--accent);width:100%}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line-2)}
+.btn.sm{min-height:40px;width:auto;padding:0 16px;font-size:14px;border-radius:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:9px 6px;text-align:center;border-radius:10px;font-size:13px;color:var(--fg-3);font-weight:500}
+.seg button[aria-selected="true"]{background:var(--surface-2);color:var(--fg)}
+.bar{display:flex;gap:4px}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--line-2);transition:background-color var(--fade)}
+.bar i.done{background:var(--accent)}
+.bar i.now{background:linear-gradient(90deg,var(--accent) 50%,var(--line-2) 50%)}
+.dots{display:flex;gap:6px}
+.dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--c);background:transparent}
+.dots i.a{background:var(--c)}
+.dots i.d{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}
+.muted{color:var(--fg-3)} .sub{color:var(--fg-2)}
+.small{font-size:12.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.kv dt{color:var(--fg-3)} .kv dd{margin:0;text-align:right;color:var(--fg-2)}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:46px;color:var(--fg-3)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font-size:15px}
+.search:focus-within{border-color:var(--accent)}
+.fold h3{font-family:var(--f-display);font-weight:400;font-size:18px}
+.docid{font-family:var(--f-mono);font-size:11.5px;color:var(--fg-3);letter-spacing:.04em}
+.tog{width:46px;height:28px;border-radius:999px;background:var(--line-2);position:relative;flex:none;border:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--fg);transition:transform var(--fade),background-color var(--fade)}
+.tog[aria-checked="true"]{background:var(--accent)}
+.tog[aria-checked="true"]::after{transform:translateX(18px);background:var(--accent-ink)}
+.tl{display:flex;flex-direction:column;gap:0}
+.tl li{list-style:none;display:grid;grid-template-columns:18px 1fr;gap:12px;padding-bottom:14px;position:relative}
+.tl li::before{content:"";position:absolute;left:8px;top:14px;bottom:-2px;width:1px;background:var(--line-2)}
+.tl li:last-child::before{display:none}
+.tl li i{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line-2);margin-top:3px;background:var(--bg)}
+.tl li.done i{background:var(--accent);border-color:var(--accent)}
+.tl li.now i{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl{padding:0;margin:0}
+
+/* gate */
+.gate{min-height:100dvh;padding:calc(40px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;gap:26px;animation:fadein 900ms ease both}
+.gate .mark{width:64px;height:64px}
+.gate h1{font-family:var(--f-display);font-style:italic;font-weight:300;font-size:60px;line-height:1;letter-spacing:-.01em}
+.gate .mean{font-family:var(--f-display);font-size:16px;color:var(--fg-2);margin-top:8px}
+.role{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);width:100%}
+.role[aria-checked="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.role b{display:block;font-weight:500}
+.role small{display:block;color:var(--fg-3);font-size:12.5px}
+.role .dot{width:12px;height:12px}
+.field{display:flex;flex-direction:column;gap:8px}
+.code{display:flex;gap:8px}
+.code input{flex:1;min-width:0;text-align:center;font-family:var(--f-mono);font-size:22px;letter-spacing:.3em;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 0 12px .3em;outline:0}
+.code input:focus{border-color:var(--accent)}
+.undertaking{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:var(--fg-2)}
+.undertaking input{width:22px;height:22px;accent-color:var(--accent);margin-top:1px;flex:none}
+.err{color:var(--crit);font-size:13px;min-height:18px}
+
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(3,10,18,.55);opacity:0;pointer-events:none;transition:opacity 600ms ease}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;z-index:71;width:min(100%,460px);max-height:92dvh;overflow:auto;transform:translate(-50%,102%);
+  background:var(--surface);border:1px solid var(--line-2);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:var(--shadow);
+  padding:10px max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  transition:transform 650ms cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;gap:16px}
+.sheet.on{transform:translate(-50%,0)}
+.sheet .grab{width:42px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 4px}
+.sheet h2{font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.15}
+.sheet.full{top:0;max-height:none;border-radius:0;border:0}
+.sheet .mark{width:44px;height:44px}
+.paper{position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:22px 20px;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.paper p.lead{font-family:var(--f-display);font-size:18px;line-height:1.45}
+.paper ul{margin:0;padding-left:18px;color:var(--fg-2);display:flex;flex-direction:column;gap:6px}
+.redact{display:flex;flex-direction:column;gap:9px}
+.redact i{display:block;height:9px;border-radius:5px;background:var(--line-2)}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:2}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:90;background:var(--fg);color:var(--bg);
+  padding:11px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity 500ms ease,transform 500ms ease;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.shield{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+  background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);text-align:center;padding:24px}
+.shield.on{display:flex}
+.lockscr{position:fixed;inset:0;z-index:95;display:none;overflow:auto;background:var(--bg)}
+.lockscr.on{display:block}
+.foot{font-size:11.5px;color:var(--fg-3);line-height:1.55;padding-top:4px}
+
+.lock{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;text-align:left}
+.lock b{font-family:var(--f-display);font-weight:400;font-size:19px}
+.lock small{white-space:nowrap;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);margin-top:3px}
+.top .rolepill{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.by{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 0}
+.by i{font-family:var(--f-display);font-size:14px;color:var(--fg-2)}
+.by b{display:flex;align-items:center;gap:12px;width:100%;font-weight:500;font-size:10.5px;letter-spacing:.26em;color:var(--fg);text-transform:uppercase}
+.by b::before,.by b::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.flock{width:100%;max-width:340px;height:auto;display:block}
+.fl{transform-box:fill-box;transform-origin:center;animation:drift 7s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.flow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg-3);flex-wrap:wrap}
+.flow span{display:inline-flex;align-items:center;gap:5px}
+.flow .s{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line-2);display:inline-block}
+.flow u{width:12px;height:1px;background:var(--line-2);text-decoration:none}
+.flow .done{color:var(--fg-2)}.flow .done .s{background:var(--adm);border-color:var(--adm)}
+.flow .on{color:var(--adm);font-weight:600}.flow .on .s{border-color:var(--adm);box-shadow:0 0 0 3px color-mix(in srgb,var(--adm) 25%,transparent)}
+.ctx{border:1px solid color-mix(in srgb,var(--adm) 40%,transparent);background:color-mix(in srgb,var(--adm) 9%,transparent);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--fg-2)}
+.ctx b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--adm);font-weight:600;margin-bottom:4px}
+.quote{border-left:2px solid var(--line-2);padding:2px 0 2px 12px;font-size:14px;line-height:1.55;color:var(--fg-2)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat button{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;background:var(--surface-2)}
+.stat b{display:block;font-family:var(--f-display);font-weight:300;font-size:26px;line-height:1}
+.stat small{display:block;font-size:10.5px;color:var(--fg-3);margin-top:4px}
+.stat .hot b{color:var(--adm)}
+.cal{overflow-x:auto}
+.cg{display:grid;grid-template-columns:60px repeat(5,1fr);gap:6px 4px;align-items:center;min-width:300px}
+.cg .hd{text-align:center;font-size:10.5px;color:var(--fg-3);line-height:1.2}.cg .hd b{display:block;font-size:15px;color:var(--fg);font-weight:500}
+.cg .gl{min-width:0;overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--fg-2)}
+.cc{display:flex;flex-direction:column;gap:2px}
+.cc i{display:block;height:5px;border-radius:2px;background:var(--line-2)}
+.cc i.f{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.cc i.m{background:var(--adm)}.cc i.c{background:var(--accent)}.cc i.x{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--fg-3)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.pill-n{display:inline-block;min-width:16px;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--adm);color:#201603;font-size:10.5px;line-height:16px;font-weight:700}
+.seg.s4 button{font-size:12px;padding:9px 2px}
+textarea.ta,.in{width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
+textarea.ta:focus,.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.role[data-r="adm"]{border-style:dashed}
+.chip.crit{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,transparent)}
+.stat .hot{border-color:color-mix(in srgb,var(--adm) 45%,transparent)}
+.row[aria-checked]{text-align:left}
+@media (hover:hover){.stat button{transition:border-color var(--fade),background var(--fade)}.stat button:hover{border-color:var(--adm)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style>
+</head><body>
+<div class="app" id="app"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="shield" id="shield"><svg class="mark" style="width:56px;height:56px" viewBox="0 0 48 48" aria-hidden="true"><use href="#mk"/></svg><div class="serif" style="font-size:24px">Privacy shield on</div><p class="sub small">Content is hidden while Tirisano is out of view.</p><button class="btn sm" id="unshield" style="width:auto">Tap to resume</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="bird" d="M-6.2 2.9Q-3.1 -3.4 0 .7Q3.1 -3.4 6.2 2.9"/>
+  <g id="mk" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#bird" stroke="var(--accent)" transform="translate(24 11)"/>
+    <use href="#bird" stroke="var(--inv)" transform="translate(15 23) rotate(-8)"/>
+    <use href="#bird" stroke="var(--reg)" transform="translate(33 23) rotate(8)"/>
+    <use href="#bird" stroke="var(--uni)" transform="translate(7.5 35) rotate(-8)"/>
+    <use href="#bird" stroke="var(--oth)" transform="translate(40.5 35) rotate(8)"/>
+  </g></defs></svg>
+
+<script>
+(function(){
+'use strict';
+/* ---------- data (sample deal, illustrative only) ---------- */
+var ROLES={
+  inv:{n:'Investment managers',s:'Investment manager',c:'var(--inv)',b:'Valuation, structure, returns and investor protections',cnt:9},
+  reg:{n:'Policy makers and regulators',s:'Policy maker or regulator',c:'var(--reg)',b:'Approvals, competition, licences and public interest',cnt:6},
+  uni:{n:'Union and labour representatives',s:'Labour representative',c:'var(--uni)',b:'Employment continuity, benefits and the social plan',cnt:7},
+  oth:{n:'Other parties',s:'Other party',c:'var(--oth)',b:'Lenders, advisers, suppliers and community partners',cnt:5}
+};
+ROLES.adm={n:'BK Strategic Advisory team',s:'BK admin',c:'var(--adm)',b:'Facilitator desk: follow-ups, calendars and approvals across all parties',cnt:3};
+var RK=['inv','reg','uni','oth'];
+var FOLDERS=[
+ {id:1,n:'Process and overview'},{id:2,n:'Financial and valuation'},{id:3,n:'Legal and structure'},
+ {id:4,n:'Regulatory and competition'},{id:5,n:'Workforce and labour'},{id:6,n:'Transformation and community'}];
+var A='all';
+var DOCS=[
+ ['1.01',1,'Process letter and rules of engagement',A,'Open',6,'4 Dec 2026','Sets out how parties engage, who may ask what, and how BK Strategic Advisory routes questions.',['Engagement channels and response times','Conduct rules for confidential material']],
+ ['1.02',1,'Transaction timetable',A,'Open',3,'4 Dec 2026','Indicative dates from disclosure to closing, with the decision points each group is asked to meet.',['Six phases, disclosure to closing','Regulatory filing windows']],
+ ['1.03',1,'Term sheet summary, non-binding',A,'Open',5,'9 Dec 2026','A plain summary of the proposed merger terms. Not an offer and not binding on any party.',['Headline structure and conditions','What is still open for negotiation']],
+ ['1.04',1,'Confidentiality undertaking and conduct protocol',A,'Open',4,'4 Dec 2026','The undertaking each participant accepts on entry, with rules on handling, sharing and breach.',['Permitted use of information','Reporting a suspected breach']],
+ ['2.01',2,'Audited financial statements, FY2024 to FY2026',['inv','oth'],'Restricted',112,'28 Nov 2026','Three years of audited statements for both merging entities with auditor notes.',['Consolidated and entity-level views','Contingent liabilities schedule']],
+ ['2.02',2,'Management accounts, nine months',['inv'],'Restricted',38,'10 Dec 2026','Monthly management accounts to 30 November with variance commentary.',['Trading against budget','Working capital movements']],
+ ['2.03',2,'Valuation model summary',['inv'],'Clean team',24,'11 Dec 2026','Summary of the valuation approach, key assumptions and sensitivity ranges. Clean team access only.',['Discount rate and growth cases','Sensitivity table']],
+ ['2.04',2,'Synergy and cost of capital case',['inv'],'Clean team',17,'11 Dec 2026','Quantifies expected synergies and how benefits are shared across stakeholders.',['Phasing of synergies','Allocation principles']],
+ ['3.01',3,'Proposed structure chart',A,'Open',2,'8 Dec 2026','One-page chart of the proposed combined group, shareholders and key subsidiaries.',['Pre and post transaction structure','Holding and governance layers']],
+ ['3.02',3,'Sale and purchase agreement, heads of terms',['inv','oth'],'Restricted',29,'12 Dec 2026','Draft heads of terms covering price mechanics, conditions precedent and warranties.',['Conditions precedent list','Warranty and indemnity outline']],
+ ['3.03',3,'Shareholder arrangements and reserved matters',['inv'],'Restricted',21,'12 Dec 2026','Proposed governance after closing, including board composition and reserved matters.',['Board and committee seats','Minority protections']],
+ ['4.01',4,'Approvals roadmap',A,'Open',7,'7 Dec 2026','Every approval the transaction needs, who decides, and the order they are sought in.',['Competition and sector approvals','Dependencies between filings']],
+ ['4.02',4,'Licence and permit register',['reg','inv'],'Restricted',34,'9 Dec 2026','Register of licences, permits and their transfer or change-of-control conditions.',['Expiry and renewal dates','Change-of-control triggers']],
+ ['4.03',4,'Competition filing outline',['reg','inv'],'Restricted',26,'11 Dec 2026','Draft outline of the competition filing, market definitions and proposed remedies.',['Market overlap analysis','Remedy options']],
+ ['4.04',4,'Public-interest undertakings, draft',['reg','uni','inv'],'Restricted',12,'13 Dec 2026','Draft commitments on employment, ownership and local development offered in the public interest.',['Employment and skills commitments','Monitoring and reporting']],
+ ['5.01',5,'Workforce profile and headcount',['uni','inv'],'Restricted',15,'6 Dec 2026','Aggregate headcount, roles, locations and tenure by site. No individual employee data.',['Headcount by site and grade','Attrition trend']],
+ ['5.02',5,'Employment continuity proposal',['uni','inv','reg'],'Restricted',9,'10 Dec 2026','Proposal to protect jobs and terms of employment through integration.',['Continuity period and scope','Consultation steps']],
+ ['5.03',5,'Collective agreements summary',['uni'],'Restricted',18,'8 Dec 2026','Summary of recognition and wage agreements, and how they carry over.',['Recognition and bargaining units','Expiry dates']],
+ ['5.04',5,'Retirement fund member protection note',['uni','inv','reg'],'Restricted',11,'11 Dec 2026','How members of the existing retirement funds are protected, including any transfer process.',['Member benefits preserved','Trustee and regulator steps']],
+ ['5.05',5,'Social plan, draft',['uni'],'Restricted',14,'14 Dec 2026','Draft plan for any role changes: consultation, support and alternatives.',['Alternatives before any change','Support and retraining']],
+ ['6.01',6,'B-BBEE ownership continuity plan',A,'Open',10,'9 Dec 2026','How broad-based ownership is kept or improved after closing. Advisory view, not a verification.',['Ownership principles','Reporting to stakeholders']],
+ ['6.02',6,'Community and supplier development commitments',A,'Open',8,'10 Dec 2026','Proposed commitments to local suppliers and communities near operating sites.',['Local procurement targets','Community partner process']],
+ ['6.03',6,'Social and ethics committee report',A,'Open',22,'30 Nov 2026','Latest report to the social and ethics committee of the larger entity.',['Ethics and conduct','Stakeholder engagement record']]
+].map(function(d){return {id:d[0],f:d[1],t:d[2],acc:d[3],tier:d[4],pg:d[5],upd:d[6],sum:d[7],pts:d[8]}});
+function canOpen(d,r){return r==='adm'||d.acc==='all'||d.acc.indexOf(r)>-1}
+var GROUND=[
+ {t:'Employment continuity',d:'Jobs and terms protected through integration, with a defined consultation process before any role change.',st:{inv:'a',reg:'a',uni:'d',oth:'a'}},
+ {t:'Retirement fund member protection',d:'Existing members keep accrued benefits; any transfer follows the regulator’s process.',st:{inv:'a',reg:'d',uni:'d',oth:'o'}},
+ {t:'Regulatory remedies and public interest',d:'Undertakings offered to approving authorities on competition, ownership and local development.',st:{inv:'d',reg:'d',uni:'a',oth:'o'}},
+ {t:'Investor protections and governance',d:'Reserved matters, board seats and minority protections that make the combined entity investable.',st:{inv:'d',reg:'o',uni:'o',oth:'a'}},
+ {t:'Transformation and ownership continuity',d:'Broad-based ownership kept or improved, with transparent reporting back to stakeholders.',st:{inv:'a',reg:'a',uni:'a',oth:'d'}},
+ {t:'Supplier and community development',d:'Local procurement targets and a community partner process around operating sites.',st:{inv:'o',reg:'a',uni:'a',oth:'d'}}
+];
+var QA=[
+ {q:'How will headcount commitments be measured after closing?',by:'uni',vis:'All parties',st:'Answered',a:'Reported quarterly to the labour forum and to the approving authority, against the 5.01 baseline.',when:'11 Dec'},
+ {q:'Are clean team materials available to a lender’s adviser?',by:'oth',vis:'Your group only',st:'With BK',a:'',when:'12 Dec'},
+ {q:'Which filings are needed before the competition authority will start its review?',by:'reg',vis:'All parties',st:'Answered',a:'See 4.01. The outline in 4.03 is filed first; sector approvals can run in parallel.',when:'10 Dec'},
+ {q:'Is the synergy case sensitive to a slower integration timeline?',by:'inv',vis:'BK only',st:'Pending',a:'',when:'13 Dec'}
+];
+var ROOMS=[
+ {n:'Investor session',d:'Valuation walk-through and Q&A',w:'Tue 12 Jan, 10:00',who:['inv'],dur:'60 min'},
+ {n:'Regulator briefing',d:'Approvals roadmap and undertakings',w:'Thu 14 Jan, 14:00',who:['reg','inv'],dur:'45 min'},
+ {n:'Labour forum',d:'Employment continuity and social plan',w:'Tue 19 Jan, 09:00',who:['uni','oth'],dur:'90 min'},
+ {n:'Joint round table',d:'All four groups on shared commitments',w:'Thu 28 Jan, 11:00',who:['inv','reg','uni','oth'],dur:'120 min'}
+];
+var PHASES=['Preparation','Disclosure','Engagement','Negotiation','Approvals','Closing'];
+var NOW=1;
+var ACTIONS={
+ inv:[['Review the valuation summary (2.03)','Due 18 Dec','folder'],['Submit round 1 questions','Closes 18 Dec','eng'],['Confirm clean team members','Due 8 Jan','eng']],
+ reg:[['Read the approvals roadmap (4.01)','Due 18 Dec','folder'],['Comment on draft undertakings (4.04)','Due 15 Jan','folder'],['Book the regulator briefing','Thu 14 Jan','eng']],
+ uni:[['Read the continuity proposal (5.02)','Due 18 Dec','folder'],['Agree consultation steps','Due 12 Jan','eng'],['Nominate forum delegates','Due 8 Jan','eng']],
+ oth:[['Read the process letter (1.01)','Due 18 Dec','folder'],['Request clean team access if needed','Any time','folder'],['Join the joint round table','Thu 28 Jan','eng']]
+};
+var FEED=[
+ ['Draft social plan published to the labour forum','14 Dec'],['Public-interest undertakings, draft v2','13 Dec'],
+ ['Heads of terms posted for investors and lenders','12 Dec'],['Round 1 questions close Friday 18 Dec','11 Dec']];
+
+/* ---------- state ---------- */
+var S={role:null,tab:'home',seg:'ground',folder:null,q:'',filter:'all',sid:'',started:null,shield:true,idle:true,theme:'system',
+  asked:[],reqd:{},log:[],locked:true};
+var IDLE_MS=180000,idleT=null,toastT=null,deferred=null;
+function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem('tirisano.'+k))}localStorage.setItem('tirisano.'+k,JSON.stringify(v))}catch(e){return null}}
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var P={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+ people:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-5 6-5s6 1.7 6 5M17 11a2.5 2.5 0 1 0 0-5M17.5 15c2.2.3 3.5 1.8 3.5 4',
+ shield:'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM9 12l2 2 4-4',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+ file:'M7 3h7l4 4v14H7zM14 3v4h4',close:'M6 6l12 12M18 6L6 18',edit:'M4 20h4L19 9l-4-4L4 16z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',left:'M15 6l-6 6 6 6',check:'M5 12l5 5 9-10',chev:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',video:'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+ clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',info:'M12 8v.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'};
+function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
+var BY='<div class="by"><i>brought to you by</i><b>BK Strategic Advisory</b></div>';
+function flock(){var cols=['var(--inv)','var(--reg)','var(--uni)','var(--oth)'],o='<circle/>',b='<use href="#bird" stroke="var(--accent)" transform="translate(160 20) scale(2.5)"/>';
+  b='<g class="fl"><use href="#bird" stroke="var(--accent)" transform="translate(160 20) scale(2.5)"/></g>';
+  for(var i=1;i<=4;i++){var sc=(2.5-i*.28).toFixed(2),y=20+i*19,op=(1-i*.12).toFixed(2);
+    [-1,1].forEach(function(d,j){b+='<g class="fl" style="animation-delay:-'+(i*.9+j*.5)+'s;opacity:'+op+'"><use href="#bird" stroke="'+cols[(i+j+(d>0?1:0))%4]+'" transform="translate('+(160+d*i*31)+' '+y+') rotate('+(d*9)+') scale('+sc+')"/></g>'})}
+  return '<svg class="flock" viewBox="0 0 320 112" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Five birds flying in V-formation">'+b+'</svg>'}
+var MARK=function(c){return '<svg class="mark '+(c||'')+'" viewBox="0 0 48 48" aria-hidden="true"><use href="#mk"/></svg>'};
+function now(){return new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})}
+function log(m){S.log.unshift({t:new Date().toISOString(),m:m});S.log=S.log.slice(0,40);store('log',S.log)}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
+function rd(r){return ROLES[r]}
+
+/* ---------- sheets ---------- */
+function openSheet(html,full){var s=$('#sheet');s.className='sheet'+(full?' full':'');s.innerHTML='<div class="grab"></div>'+html;
+  requestAnimationFrame(function(){s.classList.add('on');$('#scrim').classList.add('on')});s.scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+
+/* ---------- gate ---------- */
+var DEMO='246810';
+function gate(){
+  var sel=S.role;
+  $('#app').innerHTML='<div class="gate" id="gate">'+
+   '<div style="display:flex;justify-content:center">'+flock()+'</div>'+
+   '<div style="text-align:center"><h1>Tirisano</h1><p class="mean">cooperation; working together</p></div>'+BY+
+   '<div class="field"><span class="eyebrow">Who are you joining as</span><div class="stack" role="radiogroup" aria-label="Stakeholder group">'+
+   RK.map(function(k){var r=rd(k);return '<button class="role" role="radio" aria-checked="false" data-r="'+k+'" style="--c:'+r.c+'"><i class="dot"></i><span><b>'+r.n+'</b><small>'+r.b+'</small></span></button>'}).join('')+
+   '</div></div>'+
+   '<div class="field"><span class="eyebrow">BK Strategic Advisory team</span><button class="role" role="radio" aria-checked="false" data-r="adm" style="--c:var(--adm)"><i class="dot"></i><span><b>'+ROLES.adm.s+'</b><small>'+ROLES.adm.b+'</small></span></button></div>'+
+   '<label class="undertaking"><input type="checkbox" id="nda"><span>I accept the confidentiality undertaking. What I see here is for this transaction only, and every view is recorded.</span></label>'+
+   '<div class="field"><label class="eyebrow" for="code">Access code</label><div class="code"><input id="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"></div>'+
+   '<p class="small muted">Demo code: <span class="mono">'+DEMO+'</span>. A live room issues a one-time code per person.</p><p class="err" id="err" role="alert"></p></div>'+
+   '<div class="stack"><button class="btn" id="enter" disabled>Enter the room</button>'+
+   '<p class="foot">Tirisano is designed and commissioned under the leadership of Busisiwe Khangale and operated by BK Strategic Advisory. All deal content in this prototype is sample data.</p></div></div>';
+  function chk(){$('#enter').disabled=!(S.role&&$('#nda').checked&&$('#code').value.length===6)}
+  document.querySelectorAll('.role').forEach(function(b){b.addEventListener('click',function(){S.role=b.dataset.r;
+    document.querySelectorAll('.role').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});chk()})});
+  $('#nda').addEventListener('change',chk);$('#code').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'');chk();$('#err').textContent=''});
+  $('#enter').addEventListener('click',function(){
+    if($('#code').value!==DEMO){$('#err').textContent='That code does not match. Check it and try again.';return}
+    S.sid=Math.random().toString(16).slice(2,6).toUpperCase();S.started=new Date();S.locked=false;
+    log('Entered the room as '+rd(S.role).s);S.tab='home';shell();armIdle();window.scrollTo(0,0)});
+  if(sel){var b=document.querySelector('.role[data-r="'+sel+'"]');if(b)b.click()}
+}
+
+/* ---------- shell ---------- */
+var TABS_S=[['home','Overview','home'],['docs','Data room','folder'],['eng','Engage','people'],['act','Security','shield']];
+var TABS_A=[['home','Desk','home'],['fol','Follow-ups','check'],['cal','Calendars','cal'],['docs','Data room','folder'],['act','Security','shield']];
+function tabs(){return S.role==='adm'?TABS_A:TABS_S}
+function shell(){
+  var r=rd(S.role);
+  $('#app').innerHTML='<header class="top"><button class="brandbtn" id="about" aria-label="About Tirisano">'+MARK()+'<span class="lock"><b>Tirisano</b><small>by BK Strategic Advisory</small></span></button><div class="grow"></div>'+
+   '<span class="rolepill" style="--c:'+r.c+'"><i class="dot"></i>'+esc(r.s)+'</span><button class="iconbtn" id="lock" aria-label="Lock the room">'+ic('lock')+'</button></header>'+
+   '<main id="main"></main><nav class="tabbar" aria-label="Sections">'+tabs().map(function(t){return '<button class="tab" data-tab="'+t[0]+'" aria-current="'+(S.tab===t[0]?'page':'false')+'">'+ic(t[2])+'<span>'+t[1]+'</span></button>'}).join('')+'</nav>';
+  $('.tabbar').style.setProperty('--n',tabs().length);
+  $('#about').addEventListener('click',about);$('#lock').addEventListener('click',lockNow);
+  document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){S.tab=b.dataset.tab;view();
+    document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-current',x===b?'page':'false')});window.scrollTo({top:0})})});
+  view();
+}
+function view(){var m=$('#main');var h={home:S.role==='adm'?vDesk:vHome,fol:vFol,cal:vCal,docs:vDocs,eng:vEng,act:vAct}[S.tab]();m.classList.remove('view');m.innerHTML=h;void m.offsetWidth;m.classList.add('view');after()}
+function after(){
+  var m=$('#main');
+  m.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go)})});
+  if(S.tab==='docs')docsBind();if(S.tab==='eng')engBind();if(S.tab==='act')actBind();
+}
+function go(t){S.tab=t;shell();window.scrollTo({top:0})}
+
+/* ---------- home ---------- */
+function vHome(){
+  var r=rd(S.role),open=DOCS.filter(function(d){return canOpen(d,S.role)}).length;
+  return '<section class="card glow" style="padding:22px"><p class="eyebrow">Confidential · sample deal</p>'+
+   '<h1 class="serif" style="font-weight:300;font-size:36px;line-height:1.05;margin:10px 0 8px">Project Kgotla</h1>'+
+   '<p class="sub">Proposed merger of two regional operators, subject to regulatory approval. Orchestrated by BK Strategic Advisory.</p>'+
+   '<div class="bar" style="margin:20px 0 10px" aria-hidden="true">'+PHASES.map(function(p,i){return '<i class="'+(i<NOW?'done':i===NOW?'now':'')+'"></i>'}).join('')+'</div>'+
+   '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px"><span>Phase '+(NOW+1)+' of 6: <b style="font-weight:500">'+PHASES[NOW]+'</b></span><span class="muted">Target close Q3 2027</span></div></section>'+
+  '<section><div class="sec-h"><h2>Next for you</h2><span>'+esc(r.s)+'</span></div><div class="stack">'+
+   ACTIONS[S.role].map(function(a){return '<button class="row" data-go="'+(a[2]==='eng'?'eng':'docs')+'"><span class="t"><b>'+a[0]+'</b><small>'+a[1]+'</small></span>'+ic('chev')+'</button>'}).join('')+'</div></section>'+
+  '<section class="card"><div class="sec-h" style="margin-bottom:14px"><h2>Four groups, one table</h2></div><div class="stack" style="gap:12px">'+
+   RK.map(function(k){var x=rd(k);return '<div style="display:flex;align-items:center;gap:12px;'+(k===S.role?'':'opacity:.8')+'"><i class="dot" style="--c:'+x.c+';width:10px;height:10px"></i><span class="grow">'+x.n+'</span><span class="mono small muted">'+x.cnt+' people</span></div>'}).join('')+
+   '</div><p class="small muted" style="margin-top:14px">You can open '+open+' of '+DOCS.length+' documents. The rest are listed so every group knows what exists, and can ask for access.</p></section>'+
+  '<section><div class="sec-h"><h2>Latest</h2><span>Sample activity</span></div><div class="card" style="padding:6px 18px"><ul class="tl" style="margin-top:14px">'+
+   FEED.map(function(f,i){return '<li class="'+(i===0?'now':'done')+'"><i></i><span><b style="font-weight:500;font-size:14.5px">'+f[0]+'</b><br><span class="small muted">'+f[1]+'</span></span></li>'}).join('')+'</ul></div></section>'+
+  '<p class="foot">BK Strategic Advisory provides advisory services, not reserved legal practice. Nothing here is an offer or investment advice. Sample data is illustrative.</p>';
+}
+
+/* ---------- data room ---------- */
+function vDocs(){
+  return '<div class="stack"><label class="search">'+ic('search')+'<input id="q" type="search" placeholder="Search documents" value="'+esc(S.q)+'" aria-label="Search documents"></label>'+
+   '<div class="chips" id="flt">'+[['all','All'],['mine','I can open'],['locked','Locked']].map(function(f){return '<button class="chip'+(S.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div></div>'+
+   '<div id="doclist" class="stack" style="gap:22px"></div>';
+}
+function docRow(d){var ok=canOpen(d,S.role);
+  return '<button class="row'+(ok?'':' locked')+'" data-doc="'+d.id+'"><span style="color:var(--fg-3)">'+ic(ok?'file':'lock')+'</span><span class="t"><b>'+esc(d.t)+'</b><small><span class="docid">'+d.id+'</span> · '+d.pg+' pp · '+d.upd+'</small></span>'+
+   '<span class="chip'+(d.tier==='Clean team'?' warn':d.tier==='Restricted'?'':' good')+'">'+d.tier+'</span></button>'}
+function renderDocs(){
+  var q=S.q.trim().toLowerCase(),html='';
+  FOLDERS.forEach(function(f){
+    var ds=DOCS.filter(function(d){return d.f===f.id&&(!q||(d.t+' '+d.id).toLowerCase().indexOf(q)>-1)&&(S.filter==='all'||(S.filter==='mine'?canOpen(d,S.role):!canOpen(d,S.role)))});
+    if(!ds.length)return;
+    html+='<section class="fold"><div class="sec-h" style="margin-bottom:10px"><h3>'+f.n+'</h3><span>'+ds.length+' item'+(ds.length>1?'s':'')+'</span></div><div class="stack">'+ds.map(docRow).join('')+'</div></section>'});
+  $('#doclist').innerHTML=html||'<div class="card flat" style="text-align:center"><p class="sub">No documents match.</p><p class="small muted">Try a different word or filter.</p></div>';
+  document.querySelectorAll('[data-doc]').forEach(function(b){b.addEventListener('click',function(){openDoc(b.dataset.doc)})})}
+function docsBind(){renderDocs();$('#q').addEventListener('input',function(){S.q=this.value;renderDocs()});
+  document.querySelectorAll('#flt .chip').forEach(function(c){c.addEventListener('click',function(){S.filter=c.dataset.f;
+    document.querySelectorAll('#flt .chip').forEach(function(x){x.classList.toggle('on',x===c)});renderDocs()})})}
+function wmUrl(){var t=rd(S.role).s.toUpperCase()+'  ·  '+S.sid+'  ·  '+new Date().toLocaleDateString('en-ZA')+'  ';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><text x="0" y="90" transform="rotate(-24 150 75)" font-family="monospace" font-size="12" letter-spacing="1.5" fill="rgb(130,155,178)" fill-opacity=".34">'+t.replace(/&/g,'&amp;')+'</text></svg>';
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
+function openDoc(id){
+  var d=DOCS.filter(function(x){return x.id===id})[0],ok=canOpen(d,S.role);
+  if(!ok){var asked=S.reqd[id];
+    openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><span class="docid">'+d.id+'</span><button class="iconbtn" id="x" aria-label="Close">'+ic('close')+'</button></div>'+
+     '<div><span style="color:var(--warn)">'+ic('lock')+'</span><h2 style="margin-top:8px">'+esc(d.t)+'</h2></div>'+
+     '<p class="sub">This document is not released to '+esc(rd(S.role).n.toLowerCase())+'. You can ask BK Strategic Advisory to consider access. The request is logged and the deal lead decides.</p>'+
+     '<div class="chips"><span class="chip">'+d.tier+'</span><span class="chip">'+d.pg+' pages</span><span class="chip">Updated '+d.upd+'</span></div>'+
+     '<button class="btn" id="req"'+(asked?' disabled':'')+'>'+(asked?'Request logged':'Request access')+'</button>');
+    $('#x').onclick=closeSheet;$('#req').onclick=function(){S.reqd[id]=1;log('Requested access to '+d.id);this.disabled=true;this.textContent='Request logged';toast('Request sent to BK Strategic Advisory')};return}
+  log('Opened '+d.id+' '+d.t);
+  openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><span class="docid">'+d.id+' · '+d.tier.toUpperCase()+'</span><button class="iconbtn" id="x" aria-label="Close">'+ic('close')+'</button></div>'+
+   '<h2>'+esc(d.t)+'</h2><div class="paper"><p class="lead">'+esc(d.sum)+'</p><ul>'+d.pts.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul>'+
+   '<div class="redact" aria-hidden="true"><i style="width:96%"></i><i style="width:88%"></i><i style="width:93%"></i><i style="width:61%"></i><i style="width:90%"></i><i style="width:78%"></i></div>'+
+   '<div class="wm" id="wm"></div></div>'+
+   '<p class="small muted">View only. This prototype shows a summary page; downloading and printing are off. Each view carries your group, session and date.</p>',true);
+  $('#x').onclick=closeSheet;$('#wm').style.backgroundImage=wmUrl();
+}
+
+/* ---------- engage ---------- */
+function vEng(){
+  return '<div class="seg s4" role="tablist">'+[['ground','Common ground'],['qa','Questions'],['rooms','Rooms'],['follow','Follow-ups']].map(function(s){return '<button role="tab" data-seg="'+s[0]+'" aria-selected="'+(S.seg===s[0])+'">'+s[1]+'</button>'}).join('')+'</div><div id="seg" class="stack" style="gap:18px"></div>'}
+var STL={a:'Aligned',d:'Discussing',o:'Open'};
+function dots(st){return '<span class="dots" aria-label="Group positions">'+RK.map(function(k){return '<i class="'+st[k]+'" style="--c:'+rd(k).c+'" title="'+rd(k).n+': '+STL[st[k]]+'"></i>'}).join('')+'</span>'}
+function segHtml(){
+  if(S.seg==='follow')return folStake();
+  if(S.seg==='ground'){
+    var tot=0;GROUND.forEach(function(g){RK.forEach(function(k){tot+=g.st[k]==='a'?2:g.st[k]==='d'?1:0})});var pct=Math.round(tot/(GROUND.length*8)*100);
+    return '<div class="card glow"><p class="eyebrow">Collective benefit</p><h2 class="serif" style="font-weight:300;font-size:30px;line-height:1.1;margin:8px 0 10px">'+pct+'% of the way to shared terms</h2>'+
+     '<p class="sub small">Each commitment is a point where the deal can work for more than one group. Dots show where each group stands: filled is aligned, half is discussing, empty is open.</p>'+
+     '<div class="chips" style="margin-top:14px">'+RK.map(function(k){return '<span class="chip"><i class="dot" style="--c:'+rd(k).c+'"></i>'+rd(k).n.split(' ')[0]+'</span>'}).join('')+'</div></div>'+
+     '<div class="stack">'+GROUND.map(function(g,i){return '<button class="row" data-g="'+i+'" style="align-items:flex-start;flex-direction:column;gap:12px"><span class="t" style="width:100%"><b>'+g.t+'</b></span>'+dots(g.st)+'</button>'}).join('')+'</div>'}
+  if(S.seg==='qa'){
+    var items=S.asked.concat(QA).filter(function(x){return x.vis==='All parties'||x.by===S.role});
+    return '<button class="btn" id="ask">'+ic('plus')+'Ask a question</button><div class="stack">'+items.map(function(x){
+      return '<div class="card" style="padding:16px"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><i class="dot" style="--c:'+rd(x.by).c+'"></i><span class="small muted grow">'+(x.by===S.role?'You':rd(x.by).s)+' · '+x.when+'</span><span class="chip '+(x.st==='Answered'?'good':'warn')+'">'+x.st+'</span></div>'+
+       '<b style="font-weight:500">'+esc(x.q)+'</b>'+(x.a?'<p class="sub small" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">'+esc(x.a)+'</p>':'')+'<p class="small muted" style="margin-top:8px">Visible to: '+x.vis+'</p></div>'}).join('')+'</div>'}
+  return '<p class="sub small">Private rooms run on a schedule set by BK Strategic Advisory. Only invited groups can see who is attending.</p><div class="stack">'+ROOMS.map(function(r,i){var inv=r.who.indexOf(S.role)>-1;
+    return '<div class="card'+(inv?' glow':'')+'" style="'+(inv?'':'opacity:.55')+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-weight:500;font-size:16px">'+r.n+'</b><p class="small muted">'+r.d+'</p></div><span style="color:var(--fg-3)">'+ic(inv?'video':'lock')+'</span></div>'+
+     '<div style="display:flex;align-items:center;gap:10px;margin:14px 0"><span class="mono small">'+r.w+'</span><span class="small muted">· '+r.dur+'</span><span class="grow"></span><span class="dots">'+r.who.map(function(k){return '<i class="a" style="--c:'+rd(k).c+'"></i>'}).join('')+'</span></div>'+
+     (inv?'<button class="btn ghost sm" data-room="'+i+'">Add to my calendar</button>':'<span class="small muted">Not open to your group</span>')+'</div>'}).join('')+'</div>'}
+function engBind(){
+  var box=$('#seg');box.innerHTML=segHtml();
+  document.querySelectorAll('[data-seg]').forEach(function(b){b.addEventListener('click',function(){S.seg=b.dataset.seg;
+    document.querySelectorAll('[data-seg]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});engBind()})});
+  document.querySelectorAll('[data-g]').forEach(function(b){b.addEventListener('click',function(){var g=GROUND[b.dataset.g];
+    openSheet('<div style="display:flex;justify-content:flex-end"><button class="iconbtn" id="x" aria-label="Close">'+ic('close')+'</button></div><h2>'+g.t+'</h2><p class="sub">'+g.d+'</p>'+
+     '<div class="stack" style="gap:12px">'+RK.map(function(k){return '<div style="display:flex;align-items:center;gap:12px"><i class="dot" style="--c:'+rd(k).c+'"></i><span class="grow">'+rd(k).n+(k===S.role?' (you)':'')+'</span><span class="chip '+(g.st[k]==='a'?'good':g.st[k]==='d'?'warn':'')+'">'+STL[g.st[k]]+'</span></div>'}).join('')+'</div>'+
+     '<p class="small muted">Positions are shared only as a status, never as another group’s private reasoning.</p>');$('#x').onclick=closeSheet})});
+  var ask=$('#ask');if(ask)ask.addEventListener('click',askSheet);
+  document.querySelectorAll('[data-room]').forEach(function(b){b.addEventListener('click',function(){log('Added '+ROOMS[b.dataset.room].n+' to calendar');b.textContent='Added';b.disabled=true;toast('Added. A private link arrives 24 hours before.')})});
+}
+function askSheet(){
+  openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><h2>Ask a question</h2><button class="iconbtn" id="x" aria-label="Close">'+ic('close')+'</button></div>'+
+   '<div class="field"><label class="eyebrow" for="qt">Your question</label><textarea id="qt" rows="4" placeholder="What would help your group decide?" style="background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical"></textarea></div>'+
+   '<div class="field"><label class="eyebrow" for="qv">Who can see it</label><select id="qv" style="background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px"><option>Your group only</option><option>All parties</option><option>BK only</option></select>'+
+   '<p class="small muted">BK Strategic Advisory reviews every question first and removes anything that identifies you when you choose All parties.</p></div><button class="btn" id="send">Send to BK Strategic Advisory</button>');
+  $('#x').onclick=closeSheet;
+  $('#send').onclick=function(){var v=$('#qt').value.trim();if(v.length<8){toast('Add a little more detail first');return}
+    S.asked.unshift({q:v,by:S.role,vis:$('#qv').value,st:'With BK',a:'',when:'Today '+now()});log('Submitted a question ('+$('#qv').value+')');closeSheet();engBind();toast('Question sent')}
+}
+
+/* ---------- security ---------- */
+function vAct(){
+  var r=rd(S.role);
+  return '<section class="card glow"><p class="eyebrow">This session</p><dl class="kv" style="margin:14px 0 0"><dt>Group</dt><dd>'+esc(r.n)+'</dd><dt>Session</dt><dd class="mono">'+S.sid+'</dd><dt>Started</dt><dd>'+S.started.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})+'</dd><dt>Auto-lock</dt><dd>'+(S.idle?'After 3 minutes idle':'Off')+'</dd></dl></section>'+
+  (S.role==='adm'?rulesHtml():'')+'<section><div class="sec-h"><h2>Privacy controls</h2></div><div class="stack">'+
+   tog('shield','Privacy shield','Blur the room when this screen is out of view')+tog('idle','Auto-lock','Ask for the code again after 3 minutes idle')+
+   '<div class="row"><span class="t"><b>Theme</b><small>Follows your device unless you choose</small></span><button class="chip on" id="theme">'+S.theme[0].toUpperCase()+S.theme.slice(1)+'</button></div></div>'+
+   '<p class="small muted" style="margin-top:12px">Screenshots cannot be blocked by any web app. Watermarks carry your group and session so a leak can be traced.</p></section>'+
+  '<section><div class="sec-h"><h2>Your activity</h2><span>Visible to BK only</span></div><div class="card" style="padding:6px 18px"><ul class="tl" style="margin-top:14px">'+
+   (S.log.length?S.log.slice(0,10).map(function(l,i){return '<li class="'+(i===0?'now':'done')+'"><i></i><span><b style="font-weight:500;font-size:14.5px">'+esc(l.m)+'</b><br><span class="small muted mono">'+new Date(l.t).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></span></li>'}).join(''):'<li class="now"><i></i><span class="muted">Nothing yet.</span></li>')+'</ul></div></section>'+
+  '<section class="card"><b style="font-weight:500">Install Tirisano</b><p class="sub small" style="margin:6px 0 14px">Add it to your home screen for a full-screen app. On iPhone use Share, then Add to Home Screen.</p><button class="btn ghost sm" id="inst">Install app</button></section>'+
+  '<p class="foot">Prototype notice: in this demo, access rules, watermarks and locks run in your browser. A live room enforces them on the server, with named logins and tamper-proof audit trails.</p>'}
+function tog(k,t,s){return '<div class="row"><span class="t"><b>'+t+'</b><small>'+s+'</small></span><button class="tog" role="switch" data-t="'+k+'" aria-checked="'+(k==='shield'?S.shield:S.idle)+'" aria-label="'+t+'"></button></div>'}
+function actBind(){
+  document.querySelectorAll('.tog').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.t;S[k]=!S[k];b.setAttribute('aria-checked',S[k]);if(k==='idle')armIdle();store('prefs',{shield:S.shield,idle:S.idle});view()})});
+  $('#theme').addEventListener('click',function(){var o=['system','light','dark'];S.theme=o[(o.indexOf(S.theme)+1)%3];applyTheme();store('theme',S.theme);view()});
+  $('#inst').addEventListener('click',function(){if(deferred){deferred.prompt();deferred=null}else toast('Use your browser menu: Install app or Add to Home Screen')})}
+function applyTheme(){var d=document.documentElement;if(S.theme==='system')d.removeAttribute('data-theme');else d.setAttribute('data-theme',S.theme)}
+
+/* ---------- about ---------- */
+function about(){
+  openSheet('<div style="display:flex;justify-content:space-between;align-items:center">'+MARK()+'<button class="iconbtn" id="x" aria-label="Close">'+ic('close')+'</button></div>'+
+   '<div><p class="eyebrow">Setswana and Sesotho</p><h2 style="font-size:34px;font-style:italic;font-weight:300">Tirisano</h2><p class="serif sub" style="font-size:17px">Cooperation; working together.</p></div>'+
+   '<p class="sub">A deal succeeds when the people it touches can see their place in it. Tirisano gives investors, regulators, labour and other parties one confidential room, with each group seeing what it should and every view accounted for.</p>'+
+   '<div class="card" style="background:var(--surface-2)"><p class="eyebrow">Design and commissioning</p><b class="serif" style="font-size:22px;font-weight:400;display:block;margin:6px 0">Busisiwe Khangale</b>'+
+   '<p class="sub small">Admitted attorney with more than 19 years across private equity, banking, mining, manufacturing and retirement funds, in legal, governance and risk roles. LLM in Commercial Law and LLB from Wits; Certified Director (IoDSA).</p>'+
+   '<p class="sub small" style="margin-top:10px">Busisiwe was a student leader at Wits in the early 2000s, serving classmates facing financial and academic exclusion, and she still takes part in alma mater events. Tirisano carries the same conviction into dealmaking: every party with a stake is heard.</p></div>'+
+   BY+'<p class="small muted" style="text-align:center">Expertise. Integrity. Strategic Impact.<br>bkstrategicadvisory.co.za</p>');$('#x').onclick=closeSheet}
+
+/* ---------- lock, idle, shield ---------- */
+function lockNow(){closeSheet();S.locked=true;clearTimeout(idleT);log('Locked the room');gate();window.scrollTo({top:0})}
+function armIdle(){clearTimeout(idleT);if(!S.locked&&S.idle)idleT=setTimeout(function(){if(!S.locked){lockNow();toast('Locked after 3 minutes idle')}},IDLE_MS)}
+['pointerdown','keydown','scroll','touchstart'].forEach(function(e){window.addEventListener(e,function(){if(!S.locked)armIdle()},{passive:true})});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&!S.locked&&S.shield)$('#shield').classList.add('on')});
+$('#unshield').addEventListener('click',function(){$('#shield').classList.remove('on')});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e});
+
+/* ================= ADMIN: facilitator desk ================= */
+var TODAY='2026-12-15';
+var MEET=[
+ {id:'m1',n:'Regulator briefing',d:'2026-12-10',g:['reg','inv'],
+  pts:['Approvals can run in parallel once the competition outline is filed first','The regulator asked for the draft public-interest undertakings before 15 January','Investors accept a monitoring clause on employment commitments'],
+  out:['Competition outline (4.03) is filed first','Draft undertakings (4.04) go to the regulator and labour'],
+  note:'Constructive tone. The regulator is wary of anything that looks like a pre-agreed outcome, so frame every draft as a proposal.'},
+ {id:'m2',n:'Labour forum',d:'2026-12-11',g:['uni','oth'],
+  pts:['Delegates want a named consultation process before any role change','Concern that the social plan arrives after commitments are signed','Suppliers asked how local procurement targets will be reported'],
+  out:['Social plan draft (5.05) is published early','Consultation steps to be agreed by 12 January'],
+  note:'Trust is fragile after last month’s rumours. Call before writing, and do not rely on a message alone.'},
+ {id:'m3',n:'Investor session',d:'2026-12-12',g:['inv'],
+  pts:['The synergy case is sensitive to integration timing','Reserved matters are the main negotiation point','The clean team needs two more named members'],
+  out:['Sensitivity table to be added to 2.04','Clean team list to be confirmed'],
+  note:'Two investors are also lenders. Check for conflicts before widening clean team access.'},
+ {id:'m4',n:'Joint round table',d:'2027-01-28',g:['inv','reg','uni','oth'],up:true,
+  pts:['Where the groups already agree on shared commitments','Open points on regulatory remedies and reserved matters','How progress is reported to every group'],out:[],note:''}
+];
+var ACTS=[
+ {id:'a1',m:'m1',t:'File the competition outline (4.03) with the authority',o:'inv',due:'2026-12-18',st:'open'},
+ {id:'a2',m:'m1',t:'Share draft undertakings (4.04) with the regulator and labour',o:'adm',due:'2026-12-16',st:'open'},
+ {id:'a3',m:'m2',t:'Publish the social plan draft (5.05) to the labour forum',o:'adm',due:'2026-12-14',st:'done'},
+ {id:'a4',m:'m2',t:'Propose three dates for the consultation steps',o:'uni',due:'2026-12-14',st:'open'},
+ {id:'a5',m:'m2',t:'Confirm how local procurement targets are reported',o:'oth',due:'2026-12-22',st:'open'},
+ {id:'a6',m:'m3',t:'Add the sensitivity table to the synergy case (2.04)',o:'adm',due:'2026-12-18',st:'open'},
+ {id:'a7',m:'m3',t:'Name two more clean team members',o:'inv',due:'2026-12-17',st:'nudged'}
+];
+var QUEUE0=[
+ {id:'q1',m:'m1',kind:'Meeting follow-up',title:'Summary of the Regulator briefing',to:['reg','inv'],trig:'The meeting ended with 2 outcomes and no summary has gone out',
+  body:'Thank you for joining on 10 December. Agreed: the competition outline (4.03) is filed first, and the draft undertakings (4.04) reach you before 15 January. Please send any corrections by Friday.',note:'Frame as proposals only. Avoid language that sounds like an agreed result.'},
+ {id:'q2',kind:'Overdue action',title:'Nudge labour delegates on consultation dates',to:['uni'],trig:'Action “Propose three dates” passed its due date with no update',
+  body:'A short reminder: the three proposed dates for the consultation steps were due yesterday. If it helps, we can hold a call this week to settle them.',note:''},
+ {id:'q3',kind:'Calendar',title:'Propose a slot for the clean team call',to:['inv'],trig:'An action needs a time, and two common free hours were found',
+  body:'We found two common hours: Tue 12 Jan at 10:00 or Wed 13 Jan at 14:00. Which suits the clean team?',note:''}
+];
+var REQS0=[
+ {id:'r1',by:'oth',doc:'2.01',why:'The lenders’ adviser needs the audited accounts for credit review.'},
+ {id:'r2',by:'uni',doc:'4.02',why:'Delegates want to see licence conditions that apply on a change of control.'}
+];
+var PULSE0={inv:'Engaged, impatient on timing. Prefers short written updates.',reg:'Cautious. Wants proposals, never outcomes.',uni:'Fragile trust. Prefers a call before anything in writing.',oth:'Role still unclear to them. Needs a clearer brief.'};
+var RULES=[
+ {k:'summary',t:'Meeting follow-up summaries',d:'These share outcomes across groups, so a person always reviews first.',modes:['draft'],lock:1},
+ {k:'overdue',t:'Overdue action reminders',d:'A gentle nudge to the group that owns the action.',modes:['off','draft','auto']},
+ {k:'conflict',t:'Calendar conflict alerts',d:'Tells BK when two sessions clash or a group becomes busy.',modes:['off','draft','auto']},
+ {k:'invite',t:'Meeting invitations',d:'Proposed slots from shared availability.',modes:['off','draft']},
+ {k:'route',t:'Routing new questions',d:'Suggests who at BK should answer.',modes:['off','draft']}
+];
+var MODEL={off:'Off',draft:'Draft for review',auto:'Send automatically'};
+S.acts=ACTS.map(function(a){return Object.assign({},a)});S.queue=QUEUE0.map(function(a){return Object.assign({},a)});
+S.reqs=REQS0.slice();S.pulse=Object.assign({},PULSE0);S.rules={summary:'draft',overdue:'draft',conflict:'auto',invite:'draft',route:'draft'};
+S.notes={};MEET.forEach(function(m){S.notes[m.id]=m.note});S.sent={};S.fseg='review';S.afil='all';S.cw=1;S.csel=RK.slice();S.slots=[];
+
+function dd(iso){return Math.round((Date.parse(iso+'T00:00:00Z')-Date.parse(TODAY+'T00:00:00Z'))/864e5)}
+function fd(iso){return new Date(iso+'T00:00:00Z').toLocaleDateString('en-ZA',{day:'numeric',month:'short',timeZone:'UTC'})}
+function fdl(iso){return new Date(iso+'T00:00:00Z').toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+function isOver(a){return a.st!=='done'&&dd(a.due)<0}
+function dueTxt(a){if(a.st==='done')return 'Done';var n=dd(a.due);return n<0?'Overdue by '+(-n)+' day'+(n<-1?'s':''):n===0?'Due today':'Due '+fd(a.due)}
+function own(o){return o==='adm'?'BK team':rd(o).s}
+function ownc(o){return o==='adm'?'var(--adm)':rd(o).c}
+function openQs(){return S.asked.concat(QA).filter(function(x){return x.st!=='Answered'})}
+function gdots(gs,filled){return '<span class="dots">'+gs.map(function(k){return '<i class="'+(filled===false?'':'a')+'" style="--c:'+rd(k).c+'" title="'+rd(k).n+'"></i>'}).join('')+'</span>'}
+function ta(id,v,rows,ph){return '<textarea class="ta in" id="'+id+'" rows="'+(rows||3)+'" placeholder="'+(ph||'')+'">'+esc(v||'')+'</textarea>'}
+function xbtn(){return '<button class="iconbtn" data-a="close" aria-label="Close">'+ic('close')+'</button>'}
+function addQ(o){o.id='q'+Date.now()+Math.floor(Math.random()*99);S.queue.unshift(o);return o}
+function mOf(id){return MEET.filter(function(m){return m.id===id})[0]}
+function flowHtml(){var st=['Trigger','Draft','Your review','Sent'];return '<div class="flow" aria-label="Flow: trigger, draft, your review, sent">'+st.map(function(s,i){return (i?'<u></u>':'')+'<span class="'+(i<2?'done':i===2?'on':'')+'"><i class="s"></i>'+s+'</span>'}).join('')+'</div>'}
+
+function vDesk(){
+  var over=S.acts.filter(isOver).length,rev=S.queue.filter(function(q){return !q.held}).length,rq=S.reqs.length,qn=openQs().length;
+  var risk=S.acts.filter(function(a){return a.st!=='done'&&dd(a.due)<=2}).sort(function(x,y){return dd(x.due)-dd(y.due)});
+  var r0=S.queue.filter(function(q){return !q.held}).slice(0,2);
+  function tile(n,l,a,v,hot){return '<button data-a="'+a+'" data-v="'+v+'" class="'+(hot&&n?'hot':'')+'"><b>'+n+'</b><small>'+l+'</small></button>'}
+  return '<section class="card glow" style="padding:22px"><p class="eyebrow">BK Strategic Advisory · Facilitator desk</p>'+
+   '<h1 class="serif" style="font-weight:300;font-size:34px;line-height:1.05;margin:10px 0 8px">Project Kgotla</h1>'+
+   '<p class="sub">Automation prepares the follow-ups. You decide what leaves the room, and add the context a machine cannot.</p>'+
+   '<div class="stat" style="margin-top:18px">'+tile(over,'Overdue','gofol','actions',1)+tile(rev,'To review','gofol','review',1)+tile(rq,'Requests','gotab','docs',1)+tile(qn,'Questions','gofol','questions',1)+'</div></section>'+
+  '<section><div class="sec-h"><h2>Needs your review</h2><span>'+rev+' waiting</span></div><div class="stack">'+
+   (r0.length?r0.map(function(q){return '<button class="row" data-a="gofol" data-v="review" style="align-items:flex-start"><span class="t"><span class="chip" style="margin-bottom:8px">'+q.kind+'</span><b>'+esc(q.title)+'</b><small>To '+q.to.map(function(k){return rd(k).s.toLowerCase()}).join(', ')+'</small></span>'+ic('chev')+'</button>'}).join(''):'<div class="card flat"><p class="sub">Nothing waiting. Every draft has been reviewed.</p></div>')+'</div></section>'+
+  '<section><div class="sec-h"><h2>Actions at risk</h2><span>Due within 2 days</span></div><div class="stack">'+
+   (risk.length?risk.slice(0,4).map(function(a){var m=mOf(a.m);return '<button class="row" data-a="gofol" data-v="actions"><i class="dot" style="--c:'+ownc(a.o)+'"></i><span class="t"><b>'+esc(a.t)+'</b><small>'+own(a.o)+' · '+m.n+'</small></span><span class="chip '+(isOver(a)?'crit':'warn')+'">'+dueTxt(a)+'</span></button>'}).join(''):'<div class="card flat"><p class="sub">No actions at risk.</p></div>')+'</div></section>'+
+  '<section><div class="sec-h"><h2>Next session</h2><span>Tue 12 Jan, 10:00</span></div><button class="card tap glow" data-a="gotab" data-v="cal" style="width:100%;text-align:left;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:10px"><b style="font-weight:500;font-size:16px">Investor session</b>'+ic('cal')+'</div><div style="display:flex;align-items:center;gap:10px"><span class="small muted grow">Valuation walk-through and Q&amp;A · 60 min</span>'+gdots(['inv'])+'</div><span class="small" style="color:var(--accent)">Check calendars across all groups</span></button></section>'+
+  '<section><div class="sec-h"><h2>Group pulse</h2><span>Your notes, private to BK</span></div><div class="stack">'+
+   RK.map(function(k){return '<button class="row" data-a="pulse" data-v="'+k+'" style="align-items:flex-start"><i class="dot" style="--c:'+rd(k).c+';margin-top:6px"></i><span class="t"><b>'+rd(k).n+'</b><small>'+esc(S.pulse[k])+'</small></span>'+ic('edit')+'</button>'}).join('')+'</div></section>'+
+  '<section><div class="sec-h"><h2>Access requests</h2><span>'+rq+' open</span></div><div class="stack">'+
+   (rq?S.reqs.map(function(r){var d=DOCS.filter(function(x){return x.id===r.doc})[0];return '<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:16px"><div style="display:flex;gap:8px;align-items:center"><i class="dot" style="--c:'+rd(r.by).c+'"></i><span class="small muted grow">'+rd(r.by).s+' asks for <span class="docid">'+r.doc+'</span></span><span class="chip">'+d.tier+'</span></div><b style="font-weight:500">'+esc(d.t)+'</b><p class="sub small">'+esc(r.why)+'</p><div style="display:flex;gap:8px"><button class="btn sm" data-a="reqok" data-v="'+r.id+'">Approve</button><button class="btn ghost sm" data-a="reqno" data-v="'+r.id+'">Decline</button></div></div>'}).join(''):'<div class="card flat"><p class="sub">No open requests.</p></div>')+'</div></section>'+
+  '<p class="foot">Tirisano · brought to you by BK Strategic Advisory. Sample data is illustrative.</p>'}
+
+/* ---- follow-ups (admin) ---- */
+function vFol(){
+  var n={review:S.queue.filter(function(q){return !q.held}).length,actions:S.acts.filter(isOver).length,questions:openQs().length};
+  var segs=[['review','Review'],['meetings','Meetings'],['actions','Actions'],['questions','Questions']];
+  return '<div class="seg s4" role="tablist">'+segs.map(function(s){return '<button role="tab" data-a="fseg" data-v="'+s[0]+'" aria-selected="'+(S.fseg===s[0])+'">'+s[1]+(n[s[0]]?'<span class="pill-n">'+n[s[0]]+'</span>':'')+'</button>'}).join('')+'</div><div class="stack" style="gap:16px">'+folSeg()+'</div>'}
+function folSeg(){
+  if(S.fseg==='review'){
+    var items=S.queue;
+    return '<div class="ctx"><b>How this works</b>Rules watch meetings, actions and calendars, then write a draft. Nothing that shares outcomes across groups is sent until a person approves it.</div>'+
+     (items.length?items.map(function(q){return '<div class="card" style="display:flex;flex-direction:column;gap:12px;'+(q.held?'opacity:.6':'')+'">'+
+      '<div style="display:flex;align-items:center;gap:8px"><span class="chip on">'+q.kind+'</span><span class="grow"></span>'+gdots(q.to)+'</div><b style="font-weight:500;font-size:16px;line-height:1.3">'+esc(q.title)+'</b>'+flowHtml()+
+      '<p class="small muted">Why this appeared: '+esc(q.trig)+'</p><div class="quote">'+esc(q.body)+'</div>'+(q.note?'<div class="ctx"><b>Human context</b>'+esc(q.note)+'</div>':'')+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="appr" data-v="'+q.id+'">Approve and send</button><button class="btn ghost sm" data-a="qedit" data-v="'+q.id+'">Edit</button><button class="btn ghost sm" data-a="hold" data-v="'+q.id+'">'+(q.held?'Resume':'Hold')+'</button></div></div>'}).join(''):'<div class="card" style="text-align:center"><p class="serif" style="font-size:20px">All clear</p><p class="sub small">Every draft has been reviewed. New ones appear after meetings, missed dates and calendar changes.</p></div>')}
+  if(S.fseg==='meetings'){
+    return '<p class="sub small">Outcomes, discussion points and actions from every session, with your own context notes.</p>'+MEET.slice().sort(function(a,b){return a.up?1:b.up?-1:(a.d<b.d?1:-1)}).map(function(m){
+      var open=S.acts.filter(function(a){return a.m===m.id&&a.st!=='done'}).length,qd=S.queue.some(function(q){return q.m===m.id});
+      var chip=m.up?'<span class="chip">Upcoming</span>':S.sent[m.id]?'<span class="chip good">Follow-up sent</span>':qd?'<span class="chip warn">Draft awaits you</span>':'<span class="chip crit">No follow-up yet</span>';
+      return '<button class="row" data-a="meet" data-v="'+m.id+'" style="flex-direction:column;align-items:stretch;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-weight:500;font-size:16px">'+m.n+'</b>'+chip+'</div><div style="display:flex;align-items:center;gap:10px"><span class="small muted grow">'+fd(m.d)+' · '+m.pts.length+' points · '+(m.up?'agenda':open+' open action'+(open===1?'':'s'))+'</span>'+gdots(m.g)+'</div></button>'}).join('')}
+  if(S.fseg==='actions'){
+    var f=S.afil,list=S.acts.filter(function(a){return f==='all'||(f==='open'?a.st!=='done':f==='over'?isOver(a):a.st==='done')}).sort(function(x,y){return dd(x.due)-dd(y.due)});
+    return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div class="chips">'+[['all','All'],['open','Open'],['over','Overdue'],['done','Done']].map(function(c){return '<button class="chip'+(f===c[0]?' on':'')+'" data-a="afil" data-v="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div><button class="iconbtn" data-a="addact" aria-label="Add an action">'+ic('plus')+'</button></div>'+
+     '<div class="stack">'+(list.length?list.map(function(a){var m=mOf(a.m);return '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:flex-start"><i class="dot" style="--c:'+ownc(a.o)+';margin-top:7px"></i><div class="grow"><b style="font-weight:500;'+(a.st==='done'?'text-decoration:line-through;color:var(--fg-3)':'')+'">'+esc(a.t)+'</b><p class="small muted">'+own(a.o)+' · from '+m.n+'</p></div><span class="chip '+(isOver(a)?'crit':a.st==='done'?'good':a.st==='nudged'?'warn':'')+'">'+(a.st==='nudged'&&!isOver(a)?'Nudged':dueTxt(a))+'</span></div>'+
+      '<div style="display:flex;gap:8px"><button class="btn ghost sm" data-a="mdone" data-v="'+a.id+'">'+(a.st==='done'?'Reopen':'Mark done')+'</button>'+(a.st!=='done'&&a.o!=='adm'?'<button class="btn ghost sm" data-a="nudge" data-v="'+a.id+'">Nudge</button>':'')+'</div></div>'}).join(''):'<div class="card flat" style="text-align:center"><p class="sub">Nothing here.</p></div>')+'</div>'}
+  var qs=S.asked.concat(QA);
+  return '<p class="sub small">Every question reaches BK first. Answer here, then choose what is shared.</p>'+qs.map(function(x,i){return '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:8px;align-items:center"><i class="dot" style="--c:'+rd(x.by).c+'"></i><span class="small muted grow">'+rd(x.by).s+' · '+x.when+' · '+x.vis+'</span><span class="chip '+(x.st==='Answered'?'good':'warn')+'">'+x.st+'</span></div><b style="font-weight:500">'+esc(x.q)+'</b>'+(x.a?'<p class="sub small" style="padding-top:10px;border-top:1px solid var(--line)">'+esc(x.a)+'</p>':'<button class="btn sm" data-a="ans" data-v="'+i+'">Answer</button>')+'</div>'}).join('')}
+
+/* ---- follow-ups (stakeholder view) ---- */
+function folStake(){
+  var r=S.role,ms=MEET.filter(function(m){return !m.up&&m.g.indexOf(r)>-1}),mine=S.acts.filter(function(a){return a.o===r}),owed=S.acts.filter(function(a){return a.o==='adm'&&ms.some(function(m){return m.id===a.m})});
+  function line(a){return '<div class="row" style="align-items:flex-start"><span class="t"><b style="'+(a.st==='done'?'text-decoration:line-through;color:var(--fg-3)':'')+'">'+esc(a.t)+'</b><small>'+dueTxt(a)+'</small></span>'+(a.o===r&&a.st!=='done'?'<button class="btn ghost sm" data-a="mdone" data-v="'+a.id+'">Done</button>':'<span class="chip '+(a.st==='done'?'good':'')+'">'+(a.st==='done'?'Done':'Open')+'</span>')+'</div>'}
+  return '<p class="sub small">What was agreed in the sessions you attended, and who owes what. BK Strategic Advisory keeps this list current.</p>'+
+   '<div><div class="sec-h" style="margin-bottom:10px"><h2 style="font-size:19px">Your group’s actions</h2></div><div class="stack">'+(mine.length?mine.map(line).join(''):'<div class="card flat"><p class="sub">Nothing assigned to your group.</p></div>')+'</div></div>'+
+   (owed.length?'<div><div class="sec-h" style="margin-bottom:10px"><h2 style="font-size:19px">Owed to you by BK</h2></div><div class="stack">'+owed.map(line).join('')+'</div></div>':'')+
+   '<div><div class="sec-h" style="margin-bottom:10px"><h2 style="font-size:19px">Sessions you attended</h2></div><div class="stack">'+(ms.length?ms.map(function(m){return '<div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-weight:500">'+m.n+'</b><span class="small muted">'+fd(m.d)+'</span></div><p class="eyebrow" style="margin:12px 0 6px">Outcomes</p><ul class="small sub" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+m.out.map(function(o){return '<li>'+esc(o)+'</li>'}).join('')+'</ul></div>'}).join(''):'<div class="card flat"><p class="sub">No sessions yet.</p></div>')+'</div></div>'}
+
+/* ---- calendars (admin) ---- */
+var WK=['2026-12-14','2027-01-11','2027-01-18','2027-01-25'],HRS=[9,10,11,12,13,14,15,16];
+var MEETSLOT={'2027-01-12':[10,11,['inv']],'2027-01-14':[14,15,['reg','inv']],'2027-01-19':[9,11,['uni','oth']],'2027-01-28':[11,13,RK]};
+var SYNC={inv:'Synced 2 min ago · Outlook',reg:'Synced 18 min ago · Teams',uni:'Manual, updated by a delegate',oth:'Synced 1 hour ago · Google'};
+function dkey(w,i){return new Date(Date.parse(WK[w]+'T00:00:00Z')+i*864e5).toISOString().slice(0,10)}
+function hv(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%100}
+function slotOf(g,dk,h){var ms=MEETSLOT[dk];if(ms&&h>=ms[0]&&h<ms[1]&&ms[2].indexOf(g)>-1)return 'm';if(h===13)return 'b';var th=dk<'2026-12-19'?62:({inv:28,reg:34,uni:40,oth:26})[g];return hv(g+dk+h)<th?'b':'f'}
+function allFree(sel,dk,h){return sel.length>0&&sel.every(function(g){return slotOf(g,dk,h)==='f'})}
+function commonSlots(sel){var out=[];for(var w=0;w<WK.length;w++)for(var i=0;i<5;i++){var dk=dkey(w,i);if(dk<=TODAY)continue;var s=null;
+  HRS.forEach(function(h){if(allFree(sel,dk,h)){if(s===null)s=h}else{if(s!==null){out.push({dk:dk,a:s,b:h});s=null}}});if(s!==null)out.push({dk:dk,a:s,b:17})}
+  return out.filter(function(x){return x.b-x.a>=2}).slice(0,4)}
+function hh(n){return (n<10?'0':'')+n+':00'}
+function vCal(){
+  var w=S.cw,sel=S.csel;
+  var head='<span></span>'+[0,1,2,3,4].map(function(i){var dk=dkey(w,i),d=new Date(dk+'T00:00:00Z');return '<div class="hd" style="'+(dk<=TODAY?'opacity:.45':'')+'">'+d.toLocaleDateString('en-ZA',{weekday:'short',timeZone:'UTC'})+'<b>'+d.getUTCDate()+'</b></div>'}).join('');
+  var rows=RK.map(function(g){return '<div class="gl" style="'+(sel.indexOf(g)<0?'opacity:.4':'')+'"><i class="dot" style="--c:'+rd(g).c+'"></i><span style="overflow:hidden;text-overflow:ellipsis">'+({inv:'Investor',reg:'Policy',uni:'Labour',oth:'Other'})[g]+'</span></div>'+[0,1,2,3,4].map(function(i){var dk=dkey(w,i);return '<div class="cc" style="'+((dk<=TODAY||sel.indexOf(g)<0)?'opacity:.4':'')+'">'+HRS.map(function(h){return '<i class="'+slotOf(g,dk,h)+'"></i>'}).join('')+'</div>'}).join('')}).join('');
+  var common='<div class="gl"><i class="dot" style="--c:var(--accent)"></i><span style="color:var(--accent);font-weight:600">All free</span></div>'+[0,1,2,3,4].map(function(i){var dk=dkey(w,i);return '<div class="cc">'+HRS.map(function(h){return '<i class="'+(dk>TODAY&&allFree(sel,dk,h)?'c':'x')+'"></i>'}).join('')+'</div>'}).join('');
+  S.slots=commonSlots(sel);
+  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><p class="eyebrow">Calendars</p><h2 class="serif" style="font-weight:300;font-size:28px;line-height:1.1">'+fd(dkey(w,0))+' to '+fd(dkey(w,4))+'</h2></div><div style="display:flex;gap:8px"><button class="iconbtn" data-a="week" data-v="-1" aria-label="Previous week" '+(w===0?'disabled style="opacity:.35"':'')+'>'+ic('left')+'</button><button class="iconbtn" data-a="week" data-v="1" aria-label="Next week" '+(w===WK.length-1?'disabled style="opacity:.35"':'')+'>'+ic('chev')+'</button></div></div>'+
+   '<div class="cal"><div class="cg" role="table" aria-label="Availability by group">'+head+rows+common+'</div></div>'+
+   '<div class="legend"><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>Free</span><span><i style="background:var(--line-2)"></i>Busy</span><span><i style="background:var(--adm)"></i>Session</span><span><i style="background:var(--accent)"></i>All free</span></div><p class="small muted">Hours shown are 09:00 to 17:00 SAST. Groups share busy and free only, never meeting titles.</p>'+
+   '<section><div class="sec-h"><h2>Whose calendars</h2><span>Tap to include</span></div><div class="stack">'+RK.map(function(g){var on=sel.indexOf(g)>-1;return '<button class="row" role="switch" aria-checked="'+on+'" data-a="csel" data-v="'+g+'" style="'+(on?'':'opacity:.6')+'"><i class="dot" style="--c:'+rd(g).c+'"></i><span class="t"><b>'+rd(g).n+'</b><small>'+SYNC[g]+'</small></span><span class="chip '+(on?'on':'')+'">'+(on?'Included':'Left out')+'</span></button>'}).join('')+'</div></section>'+
+   '<section><div class="sec-h"><h2>Common free time</h2><span>'+sel.length+' group'+(sel.length===1?'':'s')+'</span></div><div class="stack">'+
+   (S.slots.length?S.slots.map(function(s,i){return '<div class="row"><span class="t"><b>'+fdl(s.dk)+'</b><small class="mono">'+hh(s.a)+' to '+hh(s.b)+'</small></span><button class="btn ghost sm" data-a="propose" data-v="'+i+'">Draft invite</button></div>'}).join(''):'<div class="card flat"><p class="sub">No shared two-hour window for this mix. Try leaving one group out.</p></div>')+'</div>'+
+   '<p class="small muted" style="margin-top:10px">A drafted invite goes to Review first. You add the context, then it goes out.</p></section>'}
+
+/* ---- rules (security tab, admin) ---- */
+function rulesHtml(){
+  return '<section><div class="sec-h"><h2>Automation and human review</h2></div>'+
+   '<div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sub small">Automation prepares. People decide anything that shares outcomes across groups.</p>'+flowHtml()+'</div>'+
+   '<div class="stack" style="margin-top:10px">'+RULES.map(function(r){return '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><b style="font-weight:500" class="grow">'+r.t+'</b>'+(r.lock?'<span style="color:var(--adm)">'+ic('lock')+'</span>':'')+'</div><p class="small muted">'+r.d+'</p><div class="chips">'+r.modes.map(function(m){return '<button class="chip'+(S.rules[r.k]===m?' on':'')+'" data-a="rule" data-k="'+r.k+'" data-v="'+m+'"'+(r.lock?' disabled':'')+'>'+MODEL[m]+'</button>'}).join('')+'</div></div>'}).join('')+'</div></section>'}
+
+/* ---- action handlers (delegated) ---- */
+function refresh(){if(S.tab==='docs'){renderDocs()}else view()}
+var ACT={
+ close:function(){closeSheet()},
+ gotab:function(d){go(d.v)},
+ gofol:function(d){S.fseg=d.v;go('fol')},
+ fseg:function(d){S.fseg=d.v;view()},
+ afil:function(d){S.afil=d.v;view()},
+ week:function(d){S.cw=Math.max(0,Math.min(WK.length-1,S.cw+(+d.v)));view()},
+ csel:function(d){var i=S.csel.indexOf(d.v);if(i>-1){if(S.csel.length>1)S.csel.splice(i,1)}else S.csel.push(d.v);view()},
+ propose:function(d){var s=S.slots[+d.i||+d.v];if(!s)return;addQ({kind:'Calendar',title:'Invite for '+fdl(s.dk)+', '+hh(s.a),to:S.csel.slice(),trig:'You asked for an invite in a window where all included groups are free',
+   body:'We would like to hold a session on '+fdl(s.dk)+' at '+hh(s.a)+' SAST. Every group you included appears free then. Please confirm or suggest another time.',note:''});
+   log('Drafted an invite for '+fdl(s.dk));toast('Draft added to Review');S.fseg='review'},
+ appr:function(d){var q=S.queue.filter(function(x){return x.id===d.v})[0];if(!q)return;S.queue=S.queue.filter(function(x){return x!==q});if(q.m)S.sent[q.m]=1;
+   if(q.aid){var a=S.acts.filter(function(x){return x.id===q.aid})[0];if(a)a.st='nudged'}
+   log('Approved and sent: '+q.title);toast('Sent to '+q.to.map(function(k){return rd(k).s.toLowerCase()}).join(', '));view()},
+ hold:function(d){var q=S.queue.filter(function(x){return x.id===d.v})[0];if(q){q.held=!q.held;view()}},
+ qedit:function(d){var q=S.queue.filter(function(x){return x.id===d.v})[0];if(!q)return;
+   openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><h2>Edit draft</h2>'+xbtn()+'</div><p class="small muted">'+esc(q.title)+'</p>'+
+    '<div class="field"><label class="eyebrow" for="eb">Message</label>'+ta('eb',q.body,6)+'</div><div class="field"><label class="eyebrow" for="en">Human context for the team</label>'+ta('en',q.note,3,'Sensitivities, tone, who to call first')+'</div>'+
+    '<button class="btn" data-a="qsave" data-v="'+q.id+'">Save changes</button>')},
+ qsave:function(d){var q=S.queue.filter(function(x){return x.id===d.v})[0];if(!q)return;q.body=$('#eb').value.trim()||q.body;q.note=$('#en').value.trim();log('Edited draft: '+q.title);closeSheet();toast('Draft updated');view()},
+ mdone:function(d){var a=S.acts.filter(function(x){return x.id===d.v})[0];if(!a)return;a.st=a.st==='done'?'open':'done';log((a.st==='done'?'Closed action: ':'Reopened action: ')+a.t);toast(a.st==='done'?'Marked done':'Reopened');view()},
+ nudge:function(d){var a=S.acts.filter(function(x){return x.id===d.v})[0];if(!a)return;var m=mOf(a.m);
+   var body='A short reminder about “'+a.t+'”, '+(isOver(a)?'which was due on '+fd(a.due):'due on '+fd(a.due))+'. If it would help, we can find a time to talk it through.';
+   if(S.rules.overdue==='auto'){a.st='nudged';log('Auto-sent reminder: '+a.t);toast('Reminder sent');view();return}
+   addQ({kind:'Overdue action',title:'Nudge '+own(a.o).toLowerCase()+' about an action',to:[a.o],aid:a.id,trig:'You chose to nudge an action from the '+m.n,body:body,note:''});log('Drafted a nudge: '+a.t);toast('Draft added to Review');S.fseg='review';view()},
+ meet:function(d){var m=mOf(d.v),acts=S.acts.filter(function(a){return a.m===m.id});
+   openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><span class="docid">'+fd(m.d)+(m.up?' · UPCOMING':'')+'</span>'+xbtn()+'</div><h2>'+m.n+'</h2>'+gdots(m.g)+
+    '<div><p class="eyebrow" style="margin-bottom:8px">'+(m.up?'Agenda':'Key discussion points')+'</p><ul class="sub" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+m.pts.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></div>'+
+    (m.out.length?'<div><p class="eyebrow" style="margin-bottom:8px">Outcomes</p><ul class="sub" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+m.out.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></div>':'')+
+    '<div><p class="eyebrow" style="margin-bottom:8px">Actions</p><div class="stack">'+(acts.length?acts.map(function(a){return '<div class="row" style="align-items:flex-start"><i class="dot" style="--c:'+ownc(a.o)+';margin-top:7px"></i><span class="t"><b style="font-size:14.5px;'+(a.st==='done'?'text-decoration:line-through;color:var(--fg-3)':'')+'">'+esc(a.t)+'</b><small>'+own(a.o)+' · '+dueTxt(a)+'</small></span><button class="btn ghost sm" data-a="mdone" data-v="'+a.id+'" data-keep="'+m.id+'">'+(a.st==='done'?'Reopen':'Done')+'</button></div>'}).join(''):'<p class="small muted">No actions yet.</p>')+'</div></div>'+
+    '<div class="field"><label class="eyebrow" for="mn">Human context</label>'+ta('mn',S.notes[m.id],3,'What the notes will not show: tone, sensitivities, who to call')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="msave" data-v="'+m.id+'">Save note</button>'+(m.up?'':'<button class="btn ghost sm" data-a="mfollow" data-v="'+m.id+'">Draft follow-up</button>')+'<button class="btn ghost sm" data-a="addact" data-v="'+m.id+'">Add action</button></div>')},
+ msave:function(d){S.notes[d.v]=$('#mn').value.trim();log('Updated human context: '+mOf(d.v).n);toast('Note saved')},
+ mfollow:function(d){var m=mOf(d.v);if(S.queue.some(function(q){return q.m===m.id})){toast('A draft already waits in Review');return}
+   var acts=S.acts.filter(function(a){return a.m===m.id&&a.st!=='done'});
+   addQ({m:m.id,kind:'Meeting follow-up',title:'Summary of the '+m.n,to:m.g.slice(),trig:'You asked for a follow-up after the '+m.n,body:'Thank you for joining on '+fd(m.d)+'. Agreed: '+m.out.join('; ')+'.'+(acts.length?' Open actions: '+acts.map(function(a){return a.t+' ('+own(a.o).toLowerCase()+', '+fd(a.due)+')'}).join('; ')+'.':''),note:S.notes[m.id]||''});
+   log('Drafted follow-up: '+m.n);closeSheet();S.fseg='review';toast('Draft added to Review');view()},
+ addact:function(d){var pre=d.v||'m3';
+   openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><h2>Add an action</h2>'+xbtn()+'</div>'+
+    '<div class="field"><label class="eyebrow" for="at">What needs to happen</label>'+ta('at','',3)+'</div>'+
+    '<div class="field"><label class="eyebrow" for="ao">Owner</label><select class="in" id="ao">'+['adm'].concat(RK).map(function(o){return '<option value="'+o+'">'+own(o)+'</option>'}).join('')+'</select></div>'+
+    '<div class="field"><label class="eyebrow" for="am">From session</label><select class="in" id="am">'+MEET.map(function(m){return '<option value="'+m.id+'"'+(m.id===pre?' selected':'')+'>'+m.n+'</option>'}).join('')+'</select></div>'+
+    '<div class="field"><label class="eyebrow" for="ad">Due date</label><input class="in" id="ad" type="date" value="2026-12-22"></div><button class="btn" data-a="asave">Add action</button>')},
+ asave:function(){var t=$('#at').value.trim();if(t.length<5){toast('Describe the action first');return}
+   S.acts.push({id:'a'+Date.now(),m:$('#am').value,t:t,o:$('#ao').value,due:$('#ad').value||'2026-12-22',st:'open'});log('Added action: '+t);closeSheet();toast('Action added');S.fseg='actions';view()},
+ ans:function(d){var i=+d.v,x=S.asked.concat(QA)[i];openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><h2>Answer</h2>'+xbtn()+'</div><p class="sub">'+esc(x.q)+'</p><div class="field"><label class="eyebrow" for="an">Your answer</label>'+ta('an','',4,'Plain and specific. It is shared as: '+x.vis)+'</div><button class="btn" data-a="asend" data-v="'+i+'">Post answer</button>')},
+ asend:function(d){var x=S.asked.concat(QA)[+d.v],v=$('#an').value.trim();if(v.length<5){toast('Write the answer first');return}x.a=v;x.st='Answered';log('Answered a question');closeSheet();toast('Answer posted');view()},
+ pulse:function(d){openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><h2>'+rd(d.v).n+'</h2>'+xbtn()+'</div><p class="small muted">Private to the BK team. Use it for what a log cannot hold: mood, trust, preferences.</p><div class="field">'+ta('pn',S.pulse[d.v],4)+'</div><button class="btn" data-a="psave" data-v="'+d.v+'">Save note</button>')},
+ psave:function(d){S.pulse[d.v]=$('#pn').value.trim()||S.pulse[d.v];closeSheet();toast('Note saved');view()},
+ reqok:function(d){var r=S.reqs.filter(function(x){return x.id===d.v})[0];S.reqs=S.reqs.filter(function(x){return x!==r});log('Approved '+r.doc+' for '+rd(r.by).s);toast('Access granted and logged');view()},
+ reqno:function(d){var r=S.reqs.filter(function(x){return x.id===d.v})[0];S.reqs=S.reqs.filter(function(x){return x!==r});log('Declined '+r.doc+' for '+rd(r.by).s);toast('Declined. A short reason goes to the requester.');view()},
+ rule:function(d){S.rules[d.k]=d.v;log('Set '+d.k+' automation to '+MODEL[d.v]);view()}
+};
+document.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t||t.disabled)return;var f=ACT[t.dataset.a];if(!f)return;f(t.dataset,t);
+  if(t.dataset.keep){var m=t.dataset.keep;ACT.meet({v:m})}});
+
+/* ---------- boot ---------- */
+var p=store('prefs');if(p){S.shield=p.shield!==false;S.idle=p.idle!==false}
+var th=store('theme');if(th){S.theme=th;applyTheme()}
+S.log=store('log')||[];
+gate();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+})();
+</script>
+
+</body></html>
